@@ -36,10 +36,10 @@ docker compose ps app
 ### 3. 기본 동작 확인
 
 ```bash
-curl http://localhost:8000/health
-curl http://localhost:8000/db-health
-curl -X POST "http://localhost:8000/notes?content=hello"
-curl http://localhost:8000/notes
+curl http://localhost:8080/health
+curl http://localhost:8080/db-health
+curl -X POST "http://localhost:8080/notes?content=hello"
+curl http://localhost:8080/notes
 ```
 
 ### 4. 시크릿 노출 확인

@@ -30,7 +30,7 @@ docker compose ps
 ### 2. 헬스체크 확인
 
 ```bash
-curl http://localhost:8000/health
+curl http://localhost:8080/health
 ```
 
 실패한다면 원인을 직접 찾아 고치세요. 고치고 나서 **왜 실패했는지, 무엇을
@@ -40,7 +40,7 @@ curl http://localhost:8000/health
 
 ```bash
 docker compose up -d --build
-curl http://localhost:8000/health
+curl http://localhost:8080/health
 ```
 
 성공할 때까지 2~3번을 반복하세요.
@@ -48,7 +48,7 @@ curl http://localhost:8000/health
 ### 4. DB 연결 확인
 
 ```bash
-curl http://localhost:8000/db-health
+curl http://localhost:8080/db-health
 ```
 
 `db_status`가 `failed`라면 응답에 같이 찍히는 `db_host` 값을 보고 원인을 찾아
@@ -56,17 +56,18 @@ curl http://localhost:8000/db-health
 
 ### 5. 원인 수정 후 재확인
 
-`compose.yml`을 고쳤다면 다시 확인합니다.
+`compose.yml`을 고쳤다면 변경 사항이 컨테이너에 반영되도록 재기동한 뒤 확인합니다.
 
 ```bash
-curl http://localhost:8000/db-health
+docker compose up -d
+curl http://localhost:8080/db-health
 ```
 
 ### 6. 데이터 생성 및 조회
 
 ```bash
-curl -X POST "http://localhost:8000/notes?content=hello"
-curl http://localhost:8000/notes
+curl -X POST "http://localhost:8080/notes?content=hello"
+curl http://localhost:8080/notes
 ```
 
 ### 7. 재시작 후 데이터 유지 확인
@@ -74,7 +75,7 @@ curl http://localhost:8000/notes
 ```bash
 docker compose down
 docker compose up -d
-curl http://localhost:8000/notes
+curl http://localhost:8080/notes
 ```
 
 방금 만든 노트가 사라졌다면 원인을 찾아 고치세요. 볼륨이 이미 선언돼 있어도
@@ -82,7 +83,8 @@ curl http://localhost:8000/notes
 
 ### 8. 원인 수정 후 재확인
 
-수정 후 7번을 다시 실행해 데이터가 유지되는지 확인합니다.
+수정 후 6번과 7번을 순서대로 다시 실행해, 새로 만든 노트가 재시작 후에도
+유지되는지 확인합니다.
 
 ## 정리
 

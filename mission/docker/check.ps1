@@ -20,7 +20,7 @@ function Fail($msg) { Write-Host "  FAIL $msg" -ForegroundColor Red; $script:Fai
 function Wait-ForHealth {
     for ($i = 0; $i -lt 15; $i++) {
         try {
-            $r = Invoke-WebRequest -Uri "http://localhost:8000/health" -UseBasicParsing -TimeoutSec 2
+            $r = Invoke-WebRequest -Uri "http://localhost:8080/health" -UseBasicParsing -TimeoutSec 2
             if ($r.StatusCode -eq 200) { return $true }
         } catch {}
         Start-Sleep -Seconds 1
@@ -69,24 +69,24 @@ if ($Mission -eq "level2") {
 
 Write-Host "== 기본 엔드포인트 =="
 try {
-    $r = Invoke-WebRequest -Uri "http://localhost:8000/health" -UseBasicParsing -TimeoutSec 3
+    $r = Invoke-WebRequest -Uri "http://localhost:8080/health" -UseBasicParsing -TimeoutSec 3
     if ($r.StatusCode -eq 200) { Pass "/health 200 OK" } else { Fail "/health 비정상 응답" }
 } catch { Fail "/health 실패" }
 
-$dbCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8000/db-health" -TimeoutSec 3 } -IsOk { param($r) $r.db_status -eq "connected" }
+$dbCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8080/db-health" -TimeoutSec 3 } -IsOk { param($r) $r.db_status -eq "connected" }
 if ($dbCheck.Ok) { Pass "/db-health connected" } else { Fail "/db-health 실패 (응답: $($dbCheck.Result | ConvertTo-Json -Compress))" }
 
-$postCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Method Post -Uri "http://localhost:8000/notes?content=check-script" -TimeoutSec 3 } -IsOk { param($r) $null -ne $r.id }
+$postCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Method Post -Uri "http://localhost:8080/notes?content=check-script" -TimeoutSec 3 } -IsOk { param($r) $null -ne $r.id }
 if ($postCheck.Ok) { Pass "POST /notes 성공" } else { Fail "POST /notes 실패 (응답: $($postCheck.Result))" }
 
-$getCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8000/notes" -TimeoutSec 3 } -IsOk { param($r) $r | Where-Object { $_.content -eq "check-script" } }
+$getCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8080/notes" -TimeoutSec 3 } -IsOk { param($r) $r | Where-Object { $_.content -eq "check-script" } }
 if ($getCheck.Ok) { Pass "GET /notes에 방금 넣은 노트가 보임" } else { Fail "GET /notes에 방금 넣은 노트가 안 보임" }
 
 Write-Host "== 재시작 후 데이터 유지 (volume) =="
 docker compose down
 docker compose up -d
 Wait-ForHealth | Out-Null
-$persistCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8000/notes" -TimeoutSec 3 } -IsOk { param($r) $r | Where-Object { $_.content -eq "check-script" } }
+$persistCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8080/notes" -TimeoutSec 3 } -IsOk { param($r) $r | Where-Object { $_.content -eq "check-script" } }
 if ($persistCheck.Ok) { Pass "재시작 후에도 노트가 남아있음" } else { Fail "재시작 후 노트가 사라짐 (volume 확인, 응답: $($persistCheck.Result))" }
 
 if ($Mission -eq "level2") {

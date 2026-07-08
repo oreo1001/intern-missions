@@ -20,7 +20,7 @@ fail() { echo "  ❌ $1"; FAIL=$((FAIL + 1)); }
 
 wait_for_health() {
   for _ in $(seq 1 15); do
-    if curl -sf http://localhost:8000/health >/dev/null 2>&1; then
+    if curl -sf http://localhost:8080/health >/dev/null 2>&1; then
       return 0
     fi
     sleep 1
@@ -68,25 +68,25 @@ if [[ "$MISSION" == "level2" ]]; then
 fi
 
 echo "== 기본 엔드포인트 =="
-if curl -sf http://localhost:8000/health >/dev/null; then
+if curl -sf http://localhost:8080/health >/dev/null; then
   pass "/health 200 OK"
 else
   fail "/health 실패"
 fi
 
-if DBHEALTH="$(retry_until_match 10 '"db_status":[[:space:]]*"connected"' http://localhost:8000/db-health)"; then
+if DBHEALTH="$(retry_until_match 10 '"db_status":[[:space:]]*"connected"' http://localhost:8080/db-health)"; then
   pass "/db-health connected"
 else
   fail "/db-health 실패 (응답: $DBHEALTH)"
 fi
 
-if POSTOUT="$(retry_until_match 10 '"id"' -X POST "http://localhost:8000/notes?content=check-script")"; then
+if POSTOUT="$(retry_until_match 10 '"id"' -X POST "http://localhost:8080/notes?content=check-script")"; then
   pass "POST /notes 성공"
 else
   fail "POST /notes 실패 (응답: $POSTOUT)"
 fi
 
-if NOTES="$(retry_until_match 10 "check-script" http://localhost:8000/notes)"; then
+if NOTES="$(retry_until_match 10 "check-script" http://localhost:8080/notes)"; then
   pass "GET /notes에 방금 넣은 노트가 보임"
 else
   fail "GET /notes에 방금 넣은 노트가 안 보임"
@@ -96,7 +96,7 @@ echo "== 재시작 후 데이터 유지 (volume) =="
 docker compose down
 docker compose up -d
 wait_for_health >/dev/null
-if NOTES2="$(retry_until_match 10 "check-script" http://localhost:8000/notes)"; then
+if NOTES2="$(retry_until_match 10 "check-script" http://localhost:8080/notes)"; then
   pass "재시작 후에도 노트가 남아있음"
 else
   fail "재시작 후 노트가 사라짐 (volume 확인, 응답: $NOTES2)"
