@@ -47,4 +47,4 @@ docker run hello-world
 
 ## 3. 다음 단계
 
-준비가 끝났다면 [Level 1 - 기본](week1/README.md)으로 이동하세요.
+준비가 끝났다면 [Level 1 - 기본](level1/README.md)으로 이동하세요.

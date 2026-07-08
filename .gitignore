@@ -1,4 +1,5 @@
-# 트레이너 전용 정답지 — 어떤 미션 폴더 밑에 있든 커밋되지 않게 합니다.
+# 트레이너 전용 정답지. answer/ 폴더에 모아두고 커밋하지 않습니다.
+/answer/
 ANSWER-KEY.md
 **/ANSWER-KEY.md
 *-answer-key.md

@@ -1,9 +1,7 @@
-# Docker Level 2 — 실무형 설정 문제
+# Docker Level 2
 
 Level 1과 같은 앱을 사용합니다. 포트/DB_HOST/볼륨 문제는 이미 해결된 상태이며,
 이번 실습은 에러 메시지 없이도 존재할 수 있는 설정 문제 4가지를 다룹니다.
-
-Level 1을 완료한 뒤 진행하세요.
 
 ## 학습 목표
 
@@ -96,8 +94,8 @@ docker compose down -v
 ## 셀프 체크
 
 ```bash
-../check.sh week2       # Git Bash / WSL / macOS / Linux
-../check.ps1 week2      # Windows PowerShell
+../check.sh level2       # Git Bash / WSL / macOS / Linux
+../check.ps1 level2      # Windows PowerShell
 ```
 
 ## 참고 명령어

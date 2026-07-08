@@ -1,9 +1,9 @@
 ﻿# 미션 자동 채점 스크립트 (PowerShell).
 #
-# 사용법: .\check.ps1 <week1|week2>
+# 사용법: .\check.ps1 <level1|level2>
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("week1", "week2")]
+    [ValidateSet("level1", "level2")]
     [string]$Mission
 )
 
@@ -57,7 +57,7 @@ if (Wait-ForHealth) {
     Fail "콜드 스타트에서 app이 15초 안에 응답하지 않음 (docker compose logs app 확인)"
 }
 
-if ($Mission -eq "week2") {
+if ($Mission -eq "level2") {
     Start-Sleep -Seconds 2
     $psApp = docker compose ps app | Out-String
     if ($psApp -match "(?i)restarting") {
@@ -89,8 +89,8 @@ Wait-ForHealth | Out-Null
 $persistCheck = Invoke-RetryRestMethod -Request { Invoke-RestMethod -Uri "http://localhost:8000/notes" -TimeoutSec 3 } -IsOk { param($r) $r | Where-Object { $_.content -eq "check-script" } }
 if ($persistCheck.Ok) { Pass "재시작 후에도 노트가 남아있음" } else { Fail "재시작 후 노트가 사라짐 (volume 확인, 응답: $($persistCheck.Result))" }
 
-if ($Mission -eq "week2") {
-    Write-Host "== [week2 전용] db 포트가 호스트에 열려있으면 안 됨 =="
+if ($Mission -eq "level2") {
+    Write-Host "== [level2 전용] db 포트가 호스트에 열려있으면 안 됨 =="
     $psDb = docker compose ps db | Out-String
     if ($psDb -match "0\.0\.0\.0:5432") {
         Fail "db의 5432 포트가 호스트에 노출돼 있음 (compose.yml의 db.ports 확인)"
@@ -98,7 +98,7 @@ if ($Mission -eq "week2") {
         Pass "db 포트가 호스트에 노출돼 있지 않음"
     }
 
-    Write-Host "== [week2 전용] compose.yml에 비밀번호가 평문으로 있으면 안 됨 =="
+    Write-Host "== [level2 전용] compose.yml에 비밀번호가 평문으로 있으면 안 됨 =="
     $badLines = Select-String -Path "compose.yml" -Pattern "(DB_PASSWORD|POSTGRES_PASSWORD):" |
         Where-Object { $_.Line -notmatch '\$' }
     if ($badLines) {

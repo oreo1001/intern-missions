@@ -1,6 +1,6 @@
-site_name: 🐳 Docker 트러블슈팅 미션
-site_description: Docker / Docker Compose 트러블슈팅 인턴 교육 미션
-docs_dir: docker-mission
+site_name: 🚀 인턴 교육 미션
+site_description: 인턴 온보딩용 실습 미션 (Docker, Git 등)
+docs_dir: mission
 
 theme:
   name: material
@@ -18,25 +18,31 @@ theme:
         name: 라이트 모드로 전환
   features:
     - navigation.top
-    - navigation.sections
     - navigation.instant
+    - navigation.tracking
     - content.code.copy
     - search.suggest
 
 nav:
-  - 🐳 소개: README.md
-  - 수업 준비:
-      - 환경설정: SETUP.md
-  - Level 1 - 기본: week1/README.md
-  - Level 2 - 심화: week2/README.md
+  - 소개: README.md
+  - Docker:
+      - 소개: docker/README.md
+      - 환경설정: docker/SETUP.md
+      - Level 1: docker/level1/README.md
+      - Level 2: docker/level2/README.md
+  - Git:
+      - 소개: git/README.md
+      - 환경설정: git/SETUP.md
+      - Level 1: git/level1/README.md
 
 exclude_docs: |
-  ANSWER-KEY.md
   check.sh
   check.ps1
-  week1/app/
-  week2/app/
-  week1/compose.yml
-  week2/compose.yml
-  week2/.env.example
-  week2/.gitignore
+  docker/level1/app/
+  docker/level2/app/
+  docker/level1/compose.yml
+  docker/level2/compose.yml
+  docker/level2/.env.example
+  docker/level2/.gitignore
+  git/level1/.gitignore
+  git/level1/workspace/

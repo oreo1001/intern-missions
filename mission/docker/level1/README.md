@@ -1,9 +1,9 @@
-# Docker Level 1 — 컨테이너 네트워킹과 볼륨
+# Docker Level 1
 
 FastAPI + PostgreSQL 앱을 Docker Compose로 기동하면서 컨테이너 네트워크 바인딩,
 서비스 디스커버리, 볼륨을 통한 데이터 영속성을 다룹니다.
 
-완료 후 [Level 2](../week2/README.md)로 진행하세요.
+완료 후 [Level 2](../level2/README.md)로 진행하세요.
 
 ## 학습 목표
 
@@ -95,8 +95,8 @@ docker compose down -v
 ## 셀프 체크
 
 ```bash
-../check.sh week1       # Git Bash / WSL / macOS / Linux
-../check.ps1 week1      # Windows PowerShell
+../check.sh level1       # Git Bash / WSL / macOS / Linux
+../check.ps1 level1      # Windows PowerShell
 ```
 
 ## 참고 명령어
