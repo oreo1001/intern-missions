@@ -17,3 +17,8 @@ services:
     environment:
       POSTGRES_DB: mydb
       POSTGRES_PASSWORD: pass1234
+    volumes:
+      - pgdata:/var/lib/postgres/data
+
+volumes:
+  pgdata:

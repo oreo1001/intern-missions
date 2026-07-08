@@ -40,7 +40,3 @@ exclude_docs: |
   week2/compose.yml
   week2/.env.example
   week2/.gitignore
-  .nojekyll
-  index.html
-  _sidebar.md
-  SUMMARY.md

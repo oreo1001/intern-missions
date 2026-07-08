@@ -1,111 +1,149 @@
-# Docker 트러블슈팅 — Level 2 (심화)
+# Docker Level 2 — 실무형 설정 문제
 
-Level 1과 같은 앱. 포트/DB_HOST/볼륨 같은 버그는 이미 고쳐져 있음. 대신 curl 몇 번으로는
-안 보일 수도 있는, 실무에 더 가까운 문제 4개가 있음.
+Level 1과 같은 앱을 사용합니다. 포트/DB_HOST/볼륨 문제는 이미 해결된 상태이며,
+이번 실습은 에러 메시지 없이도 존재할 수 있는 설정 문제 4가지를 다룹니다.
 
-Level 1 통과 후 진행.
+Level 1을 완료한 뒤 진행하세요.
 
-## Level 1과 다른 점
+## 학습 목표
 
-- 버그가 순서 없이 동시에 존재. 어떤 건 curl이 실패해야 보이고, 어떤 건 다 정상 동작하는
-  것처럼 보여도 문제.
-- 에러가 없다고 넘어가지 말 것. 설정이 의도대로 동작하는지 확인하는 게 핵심.
+- `depends_on`과 `healthcheck`가 각각 무엇을 보장하는지 이해합니다.
+- 시크릿(비밀번호 등)을 `.env`와 변수 치환으로 분리해야 하는 이유를 이해합니다.
+- 불필요한 포트 노출이 왜 공격 표면을 넓히는지 이해합니다.
+- Dockerfile 레이어 순서가 빌드 캐시에 미치는 영향을 이해합니다.
 
-## AI 도구
+## 실습
 
-Level 1과 동일 — 써도 되지만 리뷰 때 본인 말로 설명 못하면 통과 안 됨. 이번 버그들은
-정답 패턴을 안다고 바로 고쳐지지 않고, 왜 위험하거나 비효율적인지 이해해야 제대로
-고쳐짐.
-
-## 목표
-
-기본 동작 (Level 1과 동일):
+### 1. 콜드 스타트 확인
 
 ```bash
+docker compose down -v
 docker compose up -d --build
+docker compose ps app
+```
+
+`app`이 `Restarting` 상태를 반복한다면 `docker compose logs app`으로 원인을
+확인하고, `depends_on`만으로는 무엇이 보장되지 않는지 설명하세요.
+
+### 2. 원인 수정 후 재확인
+
+`db`에 healthcheck를 추가하고 `app`의 `depends_on` 조건을 `service_healthy`로
+바꾼 뒤 1번을 다시 실행해 `app`이 안정적으로 `Up` 상태가 되는지 확인합니다.
+
+### 3. 기본 동작 확인
+
+```bash
 curl http://localhost:8000/health
 curl http://localhost:8000/db-health
 curl -X POST "http://localhost:8000/notes?content=hello"
 curl http://localhost:8000/notes
 ```
 
-이번 레벨에서만 확인할 것:
+### 4. 시크릿 노출 확인
 
 ```bash
-# 1) 콜드 스타트에도 앱이 안 죽어야 함
-docker compose down -v
-docker compose up -d --build
-sleep 1
-docker compose ps app     # "Restarting"이 아니라 "Up"
-
-# 2) DB에 호스트에서 직접 붙을 수 있으면 안 됨
-docker compose ps db      # PORTS에 0.0.0.0:5432 보이면 안 됨
-
-# 3) 비밀번호가 평문으로 없어야 함
-grep -n "PASSWORD" compose.yml   # ${...} 형태여야 함
-
-# 4) 코드만 바꿨을 때 재빌드가 pip install부터 다시 하면 안 됨
-touch app/main.py
-docker compose build app   # requirements.txt 안 바뀌었으면 캐시 사용
+grep -n "PASSWORD" compose.yml
 ```
 
-셀프 체크:
+비밀번호가 평문으로 보인다면 `.env.example`을 참고해 `.env`를 만들고,
+`compose.yml`이 `${DB_PASSWORD}` 형태로 값을 읽어오도록 바꾸세요. 평문으로 두면
+안 되는 이유를 설명하세요.
+
+### 5. 치환 결과 확인
+
+```bash
+docker compose config
+```
+
+`DB_PASSWORD` 값이 실제 값으로 정상 치환되는지 확인합니다.
+
+### 6. 불필요한 포트 노출 확인
+
+```bash
+docker compose ps db
+```
+
+`PORTS`에 `0.0.0.0:5432`가 보인다면, `app`이 `db`에 접근하는 데 이 포트가
+호스트에 열려 있을 필요가 있는지 확인하고 설명하세요.
+
+### 7. 원인 수정 후 재확인
+
+`db`의 `ports` 설정을 제거하고 6번을 다시 확인합니다. `curl` 동작은 3번과
+동일하게 유지되어야 합니다.
+
+### 8. 빌드 캐시 확인
+
+```bash
+touch app/main.py
+docker compose build app
+```
+
+빌드 로그에서 `pip install` 단계가 캐시 없이 다시 실행된다면 `app/Dockerfile`에서
+`COPY`와 `RUN pip install`의 순서를 확인하고, 코드 한 줄만 바꿔도 의존성 설치까지
+다시 실행되는 이유를 설명하세요.
+
+### 9. 원인 수정 후 재확인
+
+Dockerfile을 수정하고 8번을 다시 실행해 `requirements.txt`가 안 바뀌었을 때
+`pip install` 레이어가 캐시되는지 확인합니다.
+
+## 정리
+
+```bash
+docker compose down -v
+```
+
+## 셀프 체크
 
 ```bash
 ../check.sh week2       # Git Bash / WSL / macOS / Linux
 ../check.ps1 week2      # Windows PowerShell
 ```
 
-## 규칙
-
-1. 버그는 4개, 동시에 존재.
-2. 코드부터 뜯어고치지 말고 로그와 설정을 먼저 읽을 것.
-3. 막히면 아래 명령어와 힌트만 참고하고, 검색은 최대한 나중에.
-
-## 쓸 수 있는 명령어
+## 참고 명령어
 
 ```bash
-docker compose up -d --build
-docker compose ps
 docker compose logs -f app
 docker compose logs -f db
 docker exec -it <container_id_or_name> sh
 docker inspect <container>
-docker compose config          # 변수 치환 결과 포함 최종 설정
-docker compose build --no-cache app   # 캐시 없이 강제 빌드 (비교용)
+docker compose config
+docker compose build --no-cache app
 ```
 
-## 힌트 (막히면 순서대로)
+## 힌트 (막히면 펼치기)
 
 <details>
-<summary>힌트 1: 처음 up --build 했을 때 app이 계속 Restarting</summary>
+<summary>힌트 1: 1번에서 app이 계속 Restarting일 때</summary>
 
-`docker compose logs app` 확인. DB 연결 에러로 죽었다 다시 뜨는 게 반복되면, app이
-뜨자마자 DB에 연결을 시도하는데 postgres가 아직 준비 안 됐을 가능성. `depends_on`은
-컨테이너가 떠 있는지만 보장하지 연결 가능 여부는 보장 안 함. `db`에 healthcheck를
-추가하고 `app`의 `depends_on`을 `condition: service_healthy`로.
+`docker compose logs app`을 확인하세요. DB 연결 에러로 죽었다 다시 뜨는 게
+반복되면, app이 뜨자마자 DB에 연결을 시도하는데 postgres가 아직 준비 안 됐을
+가능성이 있습니다. `depends_on`은 컨테이너가 떠 있는지만 보장하지 연결 가능
+여부는 보장하지 않습니다. `db`에 healthcheck를 추가하고 `app`의 `depends_on`을
+`condition: service_healthy`로 바꾸세요.
 </details>
 
 <details>
-<summary>힌트 2: compose.yml에 비밀번호가 그대로 보일 때</summary>
+<summary>힌트 2: 4번에서 compose.yml에 비밀번호가 그대로 보일 때</summary>
 
 `.env.example`을 참고해 `.env`를 만들고, compose.yml에서 `${DB_PASSWORD}` 형태로
-치환하도록 변경. `.env`는 이미 gitignore 처리됨. `docker compose config`로 치환 확인
-가능.
+치환하도록 바꾸세요. `.env`는 이미 gitignore 처리돼 있습니다. `docker compose
+config`로 치환 결과를 확인할 수 있습니다.
 </details>
 
 <details>
-<summary>힌트 3: curl은 다 되는데 찾아야 하는 문제</summary>
+<summary>힌트 3: 6번에서 curl은 다 되는데 찾아야 하는 문제</summary>
 
-`docker compose ps`에서 `db`의 PORTS 확인. `0.0.0.0:5432->5432/tcp`가 보이면 호스트나
-같은 네트워크의 누구든 postgres에 직접 접속 가능하다는 뜻. `app`은 내부 네트워크로
-`db:5432` 접근 가능하니 호스트에 열 필요 없음.
+`docker compose ps`에서 `db`의 PORTS를 확인하세요. `0.0.0.0:5432->5432/tcp`가
+보이면 호스트나 같은 네트워크의 누구든 postgres에 직접 접속 가능하다는 뜻입니다.
+`app`은 내부 네트워크로 `db:5432`에 접근 가능하므로 호스트에 열 필요가
+없습니다.
 </details>
 
 <details>
-<summary>힌트 4: 기능은 멀쩡한데 재빌드가 느릴 때</summary>
+<summary>힌트 4: 8번에서 기능은 멀쩡한데 재빌드가 느릴 때</summary>
 
-`app/Dockerfile` 확인. `COPY . .`이 `RUN pip install`보다 먼저면 코드 한 줄만 바뀌어도
-그 이후 레이어가 전부 캐시 무효화됨. `requirements.txt`만 먼저 COPY해서 install하고
-나머지 코드를 나중에 COPY.
+`app/Dockerfile`을 확인하세요. `COPY . .`가 `RUN pip install`보다 먼저면 코드
+한 줄만 바뀌어도 그 이후 레이어가 전부 캐시 무효화됩니다. `requirements.txt`만
+먼저 COPY해서 install하고 나머지 코드를 나중에 COPY하세요.
 </details>
