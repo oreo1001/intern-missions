@@ -31,7 +31,15 @@ docker compose ps app
 
 ### 2. 원인 수정 후 재확인
 
-수정 후 1번을 다시 실행해 `app`이 안정적으로 `Up` 상태가 되는지 확인합니다.
+compose.yml을 고쳤다면 다시 적용해서 확인합니다.
+
+```bash
+docker compose down -v
+docker compose up -d --build
+docker compose ps app
+```
+
+`app`이 안정적으로 `Up` 상태가 되는지 확인합니다.
 
 ### 3. 기본 동작 확인
 
@@ -52,13 +60,22 @@ grep -n "PASSWORD" compose.yml
 있습니다. 평문으로 두면 안 되는 이유를 설명할 수 있어야 합니다. (막히면 힌트 2
 참고)
 
-### 5. 치환 결과 확인
+### 5. 치환 결과 확인 및 재적용
 
 ```bash
 docker compose config
 ```
 
-`DB_PASSWORD` 값이 실제 값으로 정상 치환되는지 확인합니다.
+`DB_PASSWORD` 값이 실제 값으로 정상 치환되는지 확인합니다. postgres는 비밀번호를
+데이터 디렉터리 **최초 초기화 시점에만** 반영하므로, 이미 예전 비밀번호로
+초기화된 볼륨이 남아있다면 반드시 볼륨까지 비우고 다시 올려야 합니다.
+
+```bash
+docker compose down -v
+docker compose up -d --build
+```
+
+3번의 curl 요청들이 다시 성공하는지 확인하세요.
 
 ### 6. 불필요한 포트 노출 확인
 
@@ -71,7 +88,15 @@ docker compose ps db
 
 ### 7. 원인 수정 후 재확인
 
-수정 후 6번을 다시 확인합니다. `curl` 동작은 3번과 동일하게 유지되어야 합니다.
+포트 설정만 바뀐 경우라 재빌드 없이 재적용하면 됩니다.
+
+```bash
+docker compose up -d
+docker compose ps db
+```
+
+`PORTS`에 `0.0.0.0:5432`가 더 이상 안 보이는지, `curl` 동작은 3번과 동일하게
+유지되는지 확인합니다.
 
 ### 8. 빌드 캐시 확인
 
@@ -86,8 +111,15 @@ docker compose build app
 
 ### 9. 원인 수정 후 재확인
 
-수정 후 8번을 다시 실행해 `requirements.txt`가 안 바뀌었을 때 `pip install`
-레이어가 캐시되는지 확인합니다.
+Dockerfile을 고쳤다면 다시 확인합니다.
+
+```bash
+touch app/main.py
+docker compose build app
+```
+
+`requirements.txt`가 안 바뀌었을 때 `pip install` 레이어가 `CACHED`로 나오는지
+확인합니다.
 
 ## 셀프 체크
 

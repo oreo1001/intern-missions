@@ -83,8 +83,18 @@ curl http://localhost:8080/notes
 
 ### 8. 원인 수정 후 재확인
 
-수정 후 6번과 7번을 순서대로 다시 실행해, 새로 만든 노트가 재시작 후에도
-유지되는지 확인합니다.
+마운트 경로를 고쳤다면 다시 적용합니다.
+
+```bash
+docker compose down -v
+docker compose up -d --build
+curl -X POST "http://localhost:8080/notes?content=hello2"
+docker compose down
+docker compose up -d
+curl http://localhost:8080/notes
+```
+
+새로 만든 노트가 재시작 후에도 유지되는지 확인합니다.
 
 ## 셀프 체크
 
