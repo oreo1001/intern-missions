@@ -102,17 +102,22 @@ git log --oneline
 그리고 이 커밋을 이미 원격에 push한 상태였다면 왜 `reset --hard`가 위험한지
 설명하세요. (실제로 `reset --hard`를 실행할 필요는 없습니다 — 생각만 해보세요.)
 
-## 정리
+## 셀프 체크
+
+6번을 마치면 `workspace` 안에 있습니다. `level3/`로 돌아온 뒤 실행하세요.
 
 ```bash
 cd ..
-rm -rf workspace
+../check.sh level3       # Git Bash / WSL / macOS / Linux
 ```
 
-## 셀프 체크
+## 정리
+
+셀프 체크까지 끝난 뒤 workspace를 정리하고 저장소 루트로 돌아옵니다.
 
 ```bash
-../check.sh level3       # Git Bash / WSL / macOS / Linux
+rm -rf workspace
+cd ../../..
 ```
 
 ## 참고 명령어

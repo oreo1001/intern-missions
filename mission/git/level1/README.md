@@ -107,17 +107,22 @@ git log --oneline --all --graph
 속하지 않음) 확인하고, 이 상태로 두면 이 커밋이 나중에 사라질 수도 있는 이유를
 설명하세요.
 
-## 정리
+## 셀프 체크
+
+6번을 마치면 `workspace` 안에 있습니다. `level1/`로 돌아온 뒤 실행하세요.
 
 ```bash
 cd ..
-rm -rf workspace
+../check.sh level1       # Git Bash / WSL / macOS / Linux
 ```
 
-## 셀프 체크
+## 정리
+
+셀프 체크까지 끝난 뒤 workspace를 정리하고 저장소 루트로 돌아옵니다.
 
 ```bash
-../check.sh level1       # Git Bash / WSL / macOS / Linux
+rm -rf workspace
+cd ../../..
 ```
 
 ## 참고 명령어

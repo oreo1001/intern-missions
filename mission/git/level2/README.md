@@ -99,17 +99,22 @@ cat app.txt
 흉내낸 것입니다. 이 방식과 실제 PR 워크플로우 사이에 빠진 게 무엇인지(리뷰, CI,
 변경 이력 확인 등) 설명하세요.
 
-## 정리
+## 셀프 체크
+
+6번을 마치면 `workspace/project` 안에 있습니다. `level2/`로 돌아온 뒤 실행하세요.
 
 ```bash
 cd ../..
-rm -rf workspace
+../check.sh level2       # Git Bash / WSL / macOS / Linux
 ```
 
-## 셀프 체크
+## 정리
+
+셀프 체크까지 끝난 뒤 workspace를 정리하고 저장소 루트로 돌아옵니다.
 
 ```bash
-../check.sh level2       # Git Bash / WSL / macOS / Linux
+rm -rf workspace
+cd ../../..
 ```
 
 ## 참고 명령어

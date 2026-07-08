@@ -89,12 +89,6 @@ docker compose build app
 수정 후 8번을 다시 실행해 `requirements.txt`가 안 바뀌었을 때 `pip install`
 레이어가 캐시되는지 확인합니다.
 
-## 정리
-
-```bash
-docker compose down -v
-```
-
 ## 셀프 체크
 
 ```bash
@@ -102,8 +96,18 @@ docker compose down -v
 ../check.ps1 level2      # Windows PowerShell
 ```
 
-셀프 체크를 통과해도, 리뷰 때 각 버그의 원인과 수정 이유, 왜 위험하거나
-비효율적인지를 본인 말로 설명할 수 있어야 합니다.
+셀프 체크 스크립트가 내부적으로 `down`/`up`을 다시 실행하며 자체적으로
+컨테이너와 볼륨을 만듭니다. 통과해도, 리뷰 때 각 버그의 원인과 수정 이유, 왜
+위험하거나 비효율적인지를 본인 말로 설명할 수 있어야 합니다.
+
+## 정리
+
+셀프 체크까지 끝난 뒤 리소스를 정리하고 저장소 루트로 돌아옵니다.
+
+```bash
+docker compose down -v
+cd ../../..
+```
 
 ## 참고 명령어
 
