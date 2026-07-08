@@ -77,6 +77,8 @@ nav:                                   # 왼쪽 사이드바에 보일 목차 (�
       - 소개: git/README.md
       - 환경설정: git/SETUP.md
       - Level 1: git/level1/README.md
+      - Level 2: git/level2/README.md
+      - Level 3: git/level3/README.md
 
 exclude_docs: |                        # docs_dir(mission/) 안에 있지만
                                         # 사이트에는 안 보일 것들
@@ -90,6 +92,10 @@ exclude_docs: |                        # docs_dir(mission/) 안에 있지만
   docker/level2/.gitignore
   git/level1/.gitignore
   git/level1/workspace/
+  git/level2/.gitignore
+  git/level2/workspace/
+  git/level3/.gitignore
+  git/level3/workspace/
 ```
 
 `navigation.sections`는 일부러 안 켬 — 켜면 사이드바가 항상 펼쳐진 섹션으로
@@ -118,3 +124,49 @@ exclude_docs: |                        # docs_dir(mission/) 안에 있지만
    `exclude_docs`에 추가. (정답지는 애초에 `mission/` 바깥의 `answer/`에 두므로
    보통 여기엔 해당 안 됨.)
 3. `mkdocs serve`로 로컬에서 사이드바와 링크가 의도대로 뜨는지 확인 후 커밋.
+
+## 5. `answer/` 폴더 암호화 (transcrypt)
+
+`answer/` 폴더는 [transcrypt](https://github.com/elasticdog/transcrypt)로 암호화된
+상태로 git에 커밋됨 — 저장소(원격 포함)에는 암호문만 저장되고, 비밀번호를 아는
+사람의 로컬 저장소에서만 평문으로 보임. **실제 비밀번호는 이 문서에 적지 않음 —
+트레이너끼리 별도 채널(대면/메신저 DM 등)로 전달받을 것.** 아래 `<PASSWORD>`
+자리에 그 비밀번호를 넣어서 실행.
+
+> **Windows 참고**: transcrypt는 bash 스크립트라서 PowerShell에서 직접 실행 불가.
+> 아래 명령은 전부 **Git Bash**(Git for Windows에 포함)에서 실행할 것. 시작 메뉴나
+> 탐색기 우클릭의 "Git Bash Here"로 열면 됨.
+
+```bash
+# transcrypt 설치 (최초 1회, 컴퓨터당) — Git Bash에서 실행
+mkdir -p ~/bin
+curl -fsSL -o ~/bin/transcrypt \
+  https://raw.githubusercontent.com/elasticdog/transcrypt/main/transcrypt
+chmod +x ~/bin/transcrypt
+# ~/bin이 PATH에 없다면 ~/.bashrc(또는 ~/.bash_profile)에 한 줄 추가 후 터미널 재시작:
+# export PATH="$HOME/bin:$PATH"
+
+# macOS는 대신 brew install transcrypt 로도 설치 가능
+
+# 새로 clone한 저장소에서 잠금 해제 (최초 1회, 저장소당)
+transcrypt -c aes-256-cbc -p '<PASSWORD>'
+git checkout HEAD -- answer/   # 이미 체크아웃된 암호문을 평문으로 다시 풀어냄
+```
+
+`transcrypt -p`나 아래 `--flush-credentials`는 `.git/config`의 필터 설정만 바꿀
+뿐, 디스크에 이미 있는 파일을 자동으로 다시 써주지 않음 — git이 파일을 다시 쓰게
+만드는 트리거(`checkout`/`reset --hard`/`clone`)가 있어야 필터가 실제로 적용됨.
+그래서 잠금 해제·재잠금 모두 뒤에 `git checkout HEAD -- answer/`를 붙여야 함.
+
+```bash
+# 다시 잠그고 싶을 때 (예: 화면 공유 전)
+transcrypt --flush-credentials
+git checkout HEAD -- answer/   # working tree도 암호문으로 되돌림
+
+# 이 저장소가 암호화 설정돼 있는지, 어떤 파일이 대상인지 확인
+transcrypt --display-status
+transcrypt --list-encrypted-files
+```
+
+새 파일을 `answer/` 아래에 추가하면 `.gitattributes`의 `answer/** filter=crypt`
+규칙 덕분에 별도 설정 없이 커밋 시 자동으로 암호화됨.

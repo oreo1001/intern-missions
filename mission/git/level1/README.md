@@ -1,16 +1,16 @@
 # Git Level 1
 
-로컬 저장소를 하나 만들어 두 브랜치를 병합하면서, fast-forward 병합과 충돌이 나는
-병합의 차이를 겪어보고, 잘못된 커밋을 되돌리는 두 가지 방법을 비교합니다.
+커밋, 브랜치, HEAD의 관계를 실습하며 브랜치를 만들고 옮겨 다니는 방법을 연습합니다.
 
-완료 후 리뷰 때 각 단계에서 무슨 일이 있었는지 본인 말로 설명할 수 있어야 합니다.
+완료 후 [Level 2](../level2/README.md)로 진행하세요.
 
 ## 학습 목표
 
-- fast-forward 병합과 충돌이 나는(3-way) 병합의 차이를 이해합니다.
-- merge conflict 마커(`<<<<<<<`, `=======`, `>>>>>>>`)를 읽고 해결하는 방법을 이해합니다.
-- `git revert`와 `git reset --hard`가 각각 무엇을 하는지, 왜 상황에 따라 써야 할 방법이
-  다른지 이해합니다.
+- 브랜치가 커밋을 가리키는 가벼운 포인터일 뿐이라는 것을 이해합니다.
+- `git branch`(생성만)와 `git checkout -b`(생성과 동시에 이동)의 차이를 이해합니다.
+- `git branch -d`와 `-D`의 차이, 그리고 그 차이가 왜 안전장치인지 이해합니다.
+- HEAD가 무엇을 가리키는지, "detached HEAD" 상태가 왜 발생하고 왜 주의해야 하는지
+  이해합니다.
 
 ## 실습
 
@@ -22,84 +22,90 @@
 ```bash
 mkdir -p workspace && cd workspace
 git init
-echo "line1" > notes.txt
+echo "step1" > notes.txt
 git add notes.txt
 git commit -m "init"
 ```
 
-### 2. 브랜치 두 개 분기
+### 2. 브랜치 생성 (이동 없이)
 
 ```bash
-git switch -c feature/a
-echo "from A" >> notes.txt
-git commit -am "edit from feature/a"
-
-git switch main
-git switch -c feature/b
-echo "from B" >> notes.txt
-git commit -am "edit from feature/b"
+git branch feature/login
+git branch
 ```
 
-두 브랜치 모두 `notes.txt`의 같은 줄 근처를 건드렸다는 점에 유의하세요.
+`git branch <이름>`은 브랜치를 만들기만 하고 이동은 시키지 않습니다. 현재 브랜치가
+여전히 `main`인지 확인하고, 왜 브랜치를 만들었는데 자동으로 옮겨지지 않는지
+설명하세요.
 
-### 3. 첫 번째 병합
+### 3. 브랜치로 이동해서 커밋 추가
 
 ```bash
-git switch main
-git merge feature/a
+git checkout feature/login
+echo "login form" >> notes.txt
+git commit -am "add login form"
 git log --oneline --graph --all
 ```
 
-`main`이 `feature/a`를 분기한 이후로 한 번도 움직이지 않았다면 이 병합은 별도의
-merge 커밋 없이 처리됩니다. `git log` 그래프에서 커밋이 두 부모를 갖는 병합 커밋이
-생겼는지 확인하고, 왜 이런 병합 방식이 가능했는지 설명하세요.
+`main`과 `feature/login`이 각각 다른 커밋을 가리키는지 확인하세요.
 
-### 4. 두 번째 병합 (충돌 발생)
+### 4. 생성과 동시에 이동
 
 ```bash
-git merge feature/b
+git checkout main
+git checkout -b feature/signup
+echo "signup form" >> notes.txt
+git commit -am "add signup form"
+git branch -vv
 ```
 
-이번엔 실패하며 충돌이 납니다. `git status`와 `notes.txt` 내용을 확인하세요.
-`<<<<<<<`, `=======`, `>>>>>>>` 마커가 각각 무엇을 구분하는지, 그리고 3번과 달리
-이번 병합은 왜 자동으로 처리되지 않았는지 설명하세요.
+`git branch -vv`로 각 브랜치가 가리키는 커밋을 비교하세요. 2번(`git branch`)과
+지금(`git checkout -b`)이 실제로 어떤 차이가 있는 명령인지 설명하세요.
 
-### 5. 충돌 해결
-
-`notes.txt`를 원하는 내용으로 정리한 뒤 커밋합니다.
+### 5. 브랜치 삭제
 
 ```bash
-git add notes.txt
-git commit
+git checkout main
+git branch -d feature/login
 ```
+
+`feature/login`은 아직 `main`에 병합된 적이 없어서 삭제가 거부됩니다. 에러 메시지를
+읽고 `-d`가 왜 거부했는지 설명하세요.
 
 ```bash
-git log --oneline --graph --all
+git branch -D feature/login
+git branch
 ```
 
-이번 병합 커밋은 3번과 달리 부모가 몇 개인지 확인하세요.
+이번엔 강제로 삭제됩니다. `-d`와 `-D`의 차이, 그리고 이 차이가 실무에서 왜
+안전장치 역할을 하는지 설명하세요.
 
-### 6. 되돌리기 연습
-
-실수로 파일을 비우는 커밋을 만듭니다.
+### 6. 특정 커밋으로 이동 (detached HEAD)
 
 ```bash
-echo -n "" > notes.txt
-git commit -am "oops: 실수로 내용을 지움"
+git log --oneline feature/signup
 ```
 
-이 커밋을 `git revert`로 되돌립니다.
+위 출력에서 커밋 해시를 하나 복사한 뒤:
 
 ```bash
-git revert HEAD --no-edit
-cat notes.txt
-git log --oneline
+git checkout <복사한 해시>
+git status
 ```
 
-`revert`가 새 커밋을 추가해서 되돌리는 방식이라는 걸 히스토리에서 확인하고,
-`git reset --hard HEAD~1`로 같은 목적을 달성했다면 히스토리가 어떻게 달라졌을지,
-그리고 이 커밋을 이미 원격에 push한 상태였다면 왜 `reset --hard`가 위험한지
-설명하세요. (실제로 `reset --hard`를 실행할 필요는 없습니다 — 생각만 해보세요.)
+브랜치 이름이 아니라 해시로 체크아웃하면 "detached HEAD" 상태가 됩니다. `git status`
+메시지를 읽고 이 상태가 브랜치에 있는 것과 뭐가 다른지 설명하세요.
+
+```bash
+echo "temp change" >> notes.txt
+git commit -am "detached commit"
+git checkout main
+git log --oneline --all --graph
+```
+
+`main`으로 돌아온 뒤 방금 만든 커밋이 그래프에 어떻게 보이는지(어느 브랜치에도
+속하지 않음) 확인하고, 이 상태로 두면 이 커밋이 나중에 사라질 수도 있는 이유를
+설명하세요.
 
 ## 정리
 
@@ -119,37 +125,39 @@ rm -rf workspace
 ```bash
 git status
 git log --oneline --graph --all
-git diff
+git branch -vv
+git checkout
 git reflog
 ```
 
 ## 힌트 (막히면 펼치기)
 
 <details>
-<summary>힌트 1: 3번에서 병합 커밋이 안 보일 때</summary>
+<summary>힌트 1: 2번에서 브랜치가 왜 안 옮겨지는지 헷갈릴 때</summary>
 
-`feature/a`를 분기한 뒤 `main`에 새 커밋이 하나도 없었다면, git은 그냥 `main`의
-포인터를 `feature/a`가 가리키는 커밋으로 옮기기만 합니다(fast-forward). 합칠
-내용이 서로 다른 두 갈래가 아니라 "한쪽이 다른 쪽을 그대로 앞서가는" 상황이라
-병합 커밋 자체가 필요 없습니다.
+`git branch <이름>`은 새 포인터(브랜치)를 현재 커밋에 만들기만 하는 명령입니다.
+"만들기"와 "이동하기"는 별개의 동작이고, 이동까지 하려면 `git checkout <이름>`이
+따로 필요합니다. `git checkout -b <이름>`은 이 둘을 한 번에 합친 단축 명령입니다.
+(최신 Git에는 `git switch`/`git switch -c`라는 이름으로 같은 일을 하는 명령도
+있습니다 — 기능은 같습니다.)
 </details>
 
 <details>
-<summary>힌트 2: 4번에서 충돌 마커가 헷갈릴 때</summary>
+<summary>힌트 2: 5번에서 -d가 거부되는 이유가 헷갈릴 때</summary>
 
-`<<<<<<< HEAD`부터 `=======`까지는 현재 체크아웃된 브랜치(`main`, 즉 `feature/a`가
-반영된 상태)의 내용이고, `=======`부터 `>>>>>>> feature/b`까지는 합치려는 브랜치의
-내용입니다. 둘 중 하나를 고르거나 둘을 합친 내용으로 직접 편집한 뒤 마커 3줄을
-전부 지우세요.
+`git branch -d`는 삭제하려는 브랜치의 커밋이 현재 브랜치(또는 다른 브랜치)에
+이미 포함돼 있을 때만 삭제를 허용합니다 — 즉, 그 브랜치에만 있던 작업이 사라질
+위험이 없을 때만. `feature/login`의 커밋은 아직 `main`에 병합되지 않았으므로 안전
+장치가 작동해 거부합니다. `-D`는 이 확인을 건너뛰고 강제로 삭제합니다.
 </details>
 
 <details>
-<summary>힌트 3: revert와 reset의 차이가 헷갈릴 때</summary>
+<summary>힌트 3: 6번에서 detached HEAD가 왜 위험한지 헷갈릴 때</summary>
 
-`git revert`는 지정한 커밋의 변경을 취소하는 **새 커밋을 추가**합니다 — 히스토리가
-그대로 남고, 이미 push된 브랜치에서도 안전합니다. `git reset --hard`는 브랜치
-포인터 자체를 과거로 옮기고 그 뒤 커밋들을 히스토리에서 없앱니다 — 로컬에서
-아직 아무도 안 받아간 실수를 정리할 때는 편하지만, 이미 push해서 다른 사람이
-받아간 커밋에 쓰면 그 사람들과 히스토리가 어긋납니다. 실수로 `reset --hard`를
-했다면 `git reflog`에 남은 기록으로 되돌릴 수 있는 경우가 많습니다.
+브랜치는 커밋 하나를 가리키는 이름표입니다. 해시로 직접 체크아웃하면 이름표 없이
+그 커밋을 보고 있는 상태(detached HEAD)가 되고, 여기서 새 커밋을 만들어도 그
+커밋을 가리키는 브랜치가 없습니다. 다른 브랜치로 옮겨가면 그 커밋은 어떤 브랜치
+그래프에도 안 보이게 되고, 당장은 `git reflog`로 찾을 수 있지만 일정 시간이
+지나면 Git의 가비지 컬렉션 대상이 될 수 있습니다. 계속 작업할 커밋이라면 반드시
+`git checkout -b <새 브랜치 이름>`으로 브랜치를 만들어 붙잡아 둬야 합니다.
 </details>

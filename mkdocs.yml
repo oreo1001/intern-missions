@@ -34,6 +34,8 @@ nav:
       - 소개: git/README.md
       - 환경설정: git/SETUP.md
       - Level 1: git/level1/README.md
+      - Level 2: git/level2/README.md
+      - Level 3: git/level3/README.md
 
 exclude_docs: |
   check.sh
@@ -46,3 +48,7 @@ exclude_docs: |
   docker/level2/.gitignore
   git/level1/.gitignore
   git/level1/workspace/
+  git/level2/.gitignore
+  git/level2/workspace/
+  git/level3/.gitignore
+  git/level3/workspace/

@@ -1,5 +1,4 @@
-# 트레이너 전용 정답지. answer/ 폴더에 모아두고 커밋하지 않습니다.
-/answer/
+# 트레이너 전용 정답지. answer/ 폴더는 transcrypt로 암호화되어 커밋됩니다.
 ANSWER-KEY.md
 **/ANSWER-KEY.md
 *-answer-key.md
