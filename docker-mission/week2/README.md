@@ -52,8 +52,8 @@ docker compose build app   # requirements.txt 안 바뀌었으면 캐시 사용
 셀프 체크:
 
 ```bash
-../check.sh advanced       # Git Bash / WSL / macOS / Linux
-../check.ps1 advanced      # Windows PowerShell
+../check.sh week2       # Git Bash / WSL / macOS / Linux
+../check.ps1 week2      # Windows PowerShell
 ```
 
 ## 규칙

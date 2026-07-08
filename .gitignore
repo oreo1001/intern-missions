@@ -41,6 +41,9 @@ Desktop.ini
 # 로그
 *.log
 
+# MkDocs 빌드 산출물
+site/
+
 .claude/*
 **/.claude/*
 

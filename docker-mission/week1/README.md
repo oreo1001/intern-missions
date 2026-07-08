@@ -2,7 +2,7 @@
 
 FastAPI + PostgreSQL 앱. 문제가 3군데 심어져 있음. 로그와 명령어로 직접 찾아서 고칠 것.
 
-통과하면 [advanced/](../advanced/README.md)로.
+통과하면 [week2/](../week2/README.md)로.
 
 ## AI 도구
 
@@ -29,8 +29,8 @@ curl http://localhost:8000/notes
 셀프 체크(통과해도 리뷰 때 설명은 따로 준비):
 
 ```bash
-../check.sh basic       # Git Bash / WSL / macOS / Linux
-../check.ps1 basic      # Windows PowerShell
+../check.sh week1       # Git Bash / WSL / macOS / Linux
+../check.ps1 week1      # Windows PowerShell
 ```
 
 ## 규칙

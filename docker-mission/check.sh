@@ -2,12 +2,12 @@
 # 미션 자동 채점 스크립트. 이걸 통과했다고 끝나는 게 아니라,
 # 리뷰 때 각 버그를 본인 말로 설명할 수 있어야 진짜 끝입니다.
 #
-# 사용법: ./check.sh <basic|advanced>
+# 사용법: ./check.sh <week1|week2>
 set -uo pipefail
 
 MISSION="${1:-}"
-if [[ "$MISSION" != "basic" && "$MISSION" != "advanced" ]]; then
-  echo "사용법: $0 <basic|advanced>"
+if [[ "$MISSION" != "week1" && "$MISSION" != "week2" ]]; then
+  echo "사용법: $0 <week1|week2>"
   exit 1
 fi
 
@@ -58,7 +58,7 @@ else
   fail "콜드 스타트에서 app이 15초 안에 응답하지 않음 (docker compose logs app 확인)"
 fi
 
-if [[ "$MISSION" == "advanced" ]]; then
+if [[ "$MISSION" == "week2" ]]; then
   sleep 2
   PS_APP="$(docker compose ps app)"
   if echo "$PS_APP" | grep -qi "restarting"; then
@@ -103,8 +103,8 @@ else
   fail "재시작 후 노트가 사라짐 (volume 확인, 응답: $NOTES2)"
 fi
 
-if [[ "$MISSION" == "advanced" ]]; then
-  echo "== [advanced 전용] db 포트가 호스트에 열려있으면 안 됨 =="
+if [[ "$MISSION" == "week2" ]]; then
+  echo "== [week2 전용] db 포트가 호스트에 열려있으면 안 됨 =="
   PS_DB="$(docker compose ps db)"
   if echo "$PS_DB" | grep -q "0.0.0.0:5432"; then
     fail "db의 5432 포트가 호스트에 노출돼 있음 (compose.yml의 db.ports 확인)"
@@ -112,7 +112,7 @@ if [[ "$MISSION" == "advanced" ]]; then
     pass "db 포트가 호스트에 노출돼 있지 않음"
   fi
 
-  echo "== [advanced 전용] compose.yml에 비밀번호가 평문으로 있으면 안 됨 =="
+  echo "== [week2 전용] compose.yml에 비밀번호가 평문으로 있으면 안 됨 =="
   BAD_LINES="$(grep -E '(DB_PASSWORD|POSTGRES_PASSWORD):' compose.yml | grep -v '\$')"
   if [[ -n "$BAD_LINES" ]]; then
     fail "compose.yml에 비밀번호로 보이는 값이 평문으로 있음: ${BAD_LINES}"

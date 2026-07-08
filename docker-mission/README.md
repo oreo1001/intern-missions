@@ -7,8 +7,8 @@ FastAPI + PostgreSQL 앱에 문제를 심어놓고 로그와 설정만 보고 �
 ## 진행 순서
 
 0. [환경설정](SETUP.md) — Docker 설치. AWS 계정 필요 없음.
-1. [basic/](basic/README.md) — Level 1. 포트 불일치 / DB_HOST 오설정 / volume 누락, 3개.
-2. [advanced/](advanced/README.md) — Level 2. healthcheck / 시크릿 관리 / 불필요한 포트
+1. [week1/](week1/README.md) — Level 1. 포트 불일치 / DB_HOST 오설정 / volume 누락, 3개.
+2. [week2/](week2/README.md) — Level 2. healthcheck / 시크릿 관리 / 불필요한 포트
    노출 / 빌드 캐시, 4개. Level 1 통과 후 진행.
 
 레벨마다 독립된 `compose.yml`/`app/`을 가짐 (포트가 겹치니 동시에 띄우지 말 것).
@@ -21,11 +21,11 @@ FastAPI + PostgreSQL 앱에 문제를 심어놓고 로그와 설정만 보고 �
 ## 셀프 체크
 
 ```bash
-./check.sh basic       # Git Bash / WSL / macOS / Linux
-./check.sh advanced
+./check.sh week1       # Git Bash / WSL / macOS / Linux
+./check.sh week2
 
-./check.ps1 basic      # Windows PowerShell
-./check.ps1 advanced
+./check.ps1 week1      # Windows PowerShell
+./check.ps1 week2
 ```
 
 통과해도 리뷰 때 설명은 별도로 준비할 것.
@@ -38,25 +38,29 @@ FastAPI + PostgreSQL 앱에 문제를 심어놓고 로그와 설정만 보고 �
 
 ## 웹사이트로 보기
 
-이 폴더는 [Docsify](https://docsify.js.org/) 사이트이기도 함. README들을 그대로
-참조하므로 문서를 고치면 사이트에도 바로 반영됨.
+이 폴더는 저장소 루트의 `mkdocs.yml`(`docs_dir: docker-mission`)을 통해
+[MkDocs](https://www.mkdocs.org/) + [Material](https://squidfunk.github.io/mkdocs-material/)
+사이트로도 빌드됨. README들을 그대로 참조하므로(복사본 없음) 문서를 고치면 사이트에도 바로
+반영됨. `ANSWER-KEY.md`, 스크립트, `app/` 소스 등은 `mkdocs.yml`의 `exclude_docs` 설정으로
+사이트에서 항상 제외됨.
 
 ```bash
-cd docker-mission
-npx docsify-cli serve .
-# 또는 python -m http.server 3000
+# 저장소 루트(intern-missions/)에서
+pip install -r requirements-docs.txt
+mkdocs serve       # http://127.0.0.1:8000, 저장할 때마다 자동 새로고침
+mkdocs build       # 정적 site/ 폴더로 빌드 (배포용)
+mkdocs gh-deploy   # GitHub Pages로 바로 배포 (git 저장소일 때만)
 ```
-
-`http://localhost:3000`으로 접속. GitHub Pages 등에 그대로 배포 가능.
 
 ## 구조
 
 ```
-docker-mission/
-├── README.md
-├── SETUP.md
-├── index.html / _sidebar.md   (사이트)
-├── check.sh / check.ps1
-├── basic/       (Level 1)
-└── advanced/    (Level 2)
+intern-missions/
+├── mkdocs.yml / requirements-docs.txt   (사이트, docs_dir: docker-mission)
+└── docker-mission/
+    ├── README.md
+    ├── SETUP.md
+    ├── check.sh / check.ps1
+    ├── week1/       (Level 1)
+    └── week2/       (Level 2)
 ```
