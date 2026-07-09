@@ -1,0 +1,6 @@
+services:
+  sandbox:
+    build: ./container
+    tty: true
+    tmpfs:
+      - /data:size=200m

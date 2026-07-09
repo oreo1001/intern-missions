@@ -1,0 +1,4 @@
+app:
+  name: sample-service
+  env: production
+  replicas: 2

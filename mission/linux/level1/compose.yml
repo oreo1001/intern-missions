@@ -1,0 +1,4 @@
+services:
+  sandbox:
+    build: ./container
+    tty: true

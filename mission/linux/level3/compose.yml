@@ -1,0 +1,10 @@
+services:
+  workstation:
+    build: ./workstation
+    tty: true
+    depends_on:
+      - server
+
+  server:
+    build: ./server
+    tty: true
