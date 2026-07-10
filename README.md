@@ -7,8 +7,8 @@
 | 미션 | 주제 |
 |---|---|
 | [Docker](mission/docker/README.md) | Docker / Compose 트러블슈팅 (Level 1~2) |
-| [Git](mission/git/README.md) | 브랜치, 태그/fork, 병합과 되돌리기 (Level 1~3) |
 | [Linux](mission/linux/README.md) | 리눅스 서버 명령어: 파일/권한, 장애 진단, SSH/전송 (Level 1~3) |
+| [Git](mission/git/README.md) | 브랜치, 태그/fork, 병합과 되돌리기 (Level 1~3) |
 
 ## 규칙
 
@@ -45,13 +45,13 @@ intern-missions/
 │   │   ├── README.md / SETUP.md / check.sh / check.ps1
 │   │   ├── level1/
 │   │   └── level2/
-│   ├── git/
-│   │   ├── README.md / SETUP.md / check.sh
+│   ├── linux/
+│   │   ├── README.md / SETUP.md / check.sh / check.ps1
 │   │   ├── level1/
 │   │   ├── level2/
 │   │   └── level3/
-│   └── linux/
-│       ├── README.md / SETUP.md / check.sh / check.ps1
+│   └── git/
+│       ├── README.md / SETUP.md / check.sh
 │       ├── level1/
 │       ├── level2/
 │       └── level3/
@@ -59,11 +59,11 @@ intern-missions/
     ├── docker/
     │   ├── level1.md
     │   └── level2.md
-    ├── git/
+    ├── linux/
     │   ├── level1.md
     │   ├── level2.md
     │   └── level3.md
-    └── linux/
+    └── git/
         ├── level1.md
         ├── level2.md
         └── level3.md

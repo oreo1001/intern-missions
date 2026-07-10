@@ -7,8 +7,8 @@
 | 미션 | 주제 |
 |---|---|
 | [Docker](docker/README.md) | Docker / Compose 트러블슈팅 (Level 1~2) |
-| [Git](git/README.md) | 브랜치, 태그/fork, 병합과 되돌리기 (Level 1~3) |
 | [Linux](linux/README.md) | 리눅스 서버 명령어: 파일/권한, 장애 진단, SSH/전송 (Level 1~3) |
+| [Git](git/README.md) | 브랜치, 태그/fork, 병합과 되돌리기 (Level 1~3) |
 
 ## 공통 규칙
 

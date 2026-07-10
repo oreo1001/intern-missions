@@ -48,14 +48,15 @@ ls -la
 
 ### 4. 원인 수정 후 재실행
 
+3번에서 확인한 권한 문제를 스스로 고친 뒤 다시 실행하세요. (막히면 힌트 1 참고)
+
 ```bash
-chmod +x deploy.sh
 ./deploy.sh
 cat output.txt
 ```
 
-이번엔 실행은 되지만 `output.txt`의 인사말이 기대한 것과 다릅니다. `app.conf`를
-`vi`로 열어서 값을 고치세요.
+이번엔 실행은 되지만 `output.txt`의 내용이 기대값인 `Hello, world!`와 다릅니다.
+`app.conf`를 `vi`로 열어서 `GREETING` 값을 고치세요.
 
 ```bash
 vi app.conf
@@ -71,7 +72,7 @@ vi app.conf
 cat output.txt
 ```
 
-기대한 인사말이 나오는지 확인하세요.
+`output.txt`에 정확히 `Hello, world!`가 나오는지 확인하세요.
 
 ### 6. 임시 파일 정리
 
