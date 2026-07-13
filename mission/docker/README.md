@@ -7,6 +7,8 @@ FastAPI + PostgreSQL 앱으로 Docker / Docker Compose를 실습합니다. 단�
 ## 진행 순서
 
 0. [환경설정](SETUP.md) — Docker 설치. AWS 계정 필요 없음.
+0. [개념 가이드](GUIDE.md) — 실습 전에 이미지/컨테이너/Compose 같은 기본 개념을
+   먼저 훑어보세요.
 1. [level1/](level1/README.md) — Level 1. 컨테이너 네트워크 바인딩 / 서비스
    디스커버리 / 볼륨과 데이터 영속성.
 2. [level2/](level2/README.md) — Level 2. healthcheck / 시크릿 관리 / 최소 노출
@@ -37,6 +39,7 @@ FastAPI + PostgreSQL 앱으로 Docker / Docker Compose를 실습합니다. 단�
 mission/docker/
 ├── README.md
 ├── SETUP.md
+├── GUIDE.md
 ├── check.sh / check.ps1
 ├── level1/       (Level 1)
 └── level2/       (Level 2)

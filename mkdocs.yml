@@ -28,17 +28,20 @@ nav:
   - Docker:
       - 소개: docker/README.md
       - 환경설정: docker/SETUP.md
+      - 개념 가이드: docker/GUIDE.md
       - Level 1: docker/level1/README.md
       - Level 2: docker/level2/README.md
   - Linux:
       - 소개: linux/README.md
       - 환경설정: linux/SETUP.md
+      - 개념 가이드: linux/GUIDE.md
       - Level 1: linux/level1/README.md
       - Level 2: linux/level2/README.md
       - Level 3: linux/level3/README.md
   - Git:
       - 소개: git/README.md
       - 환경설정: git/SETUP.md
+      - 개념 가이드: git/GUIDE.md
       - Level 1: git/level1/README.md
       - Level 2: git/level2/README.md
       - Level 3: git/level3/README.md
